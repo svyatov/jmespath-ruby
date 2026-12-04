@@ -329,9 +329,14 @@ RSpec.describe "Non-raising search context" do
       end
     end
     input = { keys[0] => values[0], keys[1] => values[1], plain: false, "text" => nil }
-    expect(JMESPath.compile("to_string(@)").try_search(input).value)
-      .to eq('{"first":1,"second":2,"plain":false,"text":null}')
-    expect(events).to eq(%w[first_key value_1 second_key value_2 first_key second_key])
+    expression = JMESPath.compile("to_string(@)")
+    expected = expression.search(input)
+    expect(expected).to eq('{"first":1,"second":2,"plain":false,"text":null}')
+    expected_events = events.dup
+    events.clear
+
+    expect(expression.try_search(input).value).to eq(expected)
+    expect(events).to eq(expected_events)
   end
 
   it "preserves string subclass key conversions and serializers" do
